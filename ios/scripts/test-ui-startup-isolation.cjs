@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '../..');
+const workflow = fs.readFileSync(path.join(root, '.github/workflows/cloudcord.yml'), 'utf8');
+const page = workflow.split("cat > src/core/ui/settings/pages/FakeProfile/index.tsx <<'TSX'")[1].split('\n          TSX')[0];
+assert.doesNotMatch(page, /import CustomBadgeBeta|import \{ GlassCard/);
+assert.match(page, /function Card\(props: any\) \{ const Component = require/);
+assert.match(page, /function CustomBadgeBeta\(\) \{ const Component = require/);
+assert.match(page, /<K.StudioNav selected=/);
+assert.match(page, /function ActionButton/);
+const native = fs.readFileSync(path.join(root, 'ios/native-ios/Sources/Bridgeless.xm'), 'utf8');
+assert.doesNotMatch(native, /initializeThemeColors|current-theme\.json/);
+assert.doesNotMatch(native, /patchFonts|fonts\.json|RCTJavaScriptDidLoadNotification/);
+const startup = fs.readFileSync(path.join(root, 'ios/runtime/src/index.ts'), 'utf8');
+assert.doesNotMatch(startup, /import[^\n]*CxExtensions/);
+assert.match(startup, /await awaitStorage\(settings\);\s*if \(cancelled \|\| settings\.safeMode\?\.enabled \|\| !settings\.cxRememberedAppearance\?\.length\) return;\s*restoreTimer = setTimeout\(/);
+console.log('PASS mobile Profile Studio and remembered CX appearance stay off the required startup path');
